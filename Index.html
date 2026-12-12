@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>TRAZA-SALUD · Prototipo</title>
+<meta name="claude:search" content="Prototipo académico de trazabilidad de solicitudes para un centro de salud ficticio. Panel con semáforo de prioridad, registro de casos, alertas por plazos, avisos por correo y teléfono, historial, guía e indicadores. Solo datos ficticios.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6f9;--cd:#fff;--tx:#1c2733;--mu:#5d6b7a;--bd:#dce2e9;--ac:#1d6fe8;--r:#d3281c;--rb:#fdeceb;--y:#9a6700;--yb:#fff5d6;--g:#17794a;--gb:#e5f4ec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1319;--cd:#171e27;--tx:#e6ebf1;--mu:#93a1b1;--bd:#2a3542;--ac:#5b9cff;--r:#ff7a6e;--rb:#3a1c1a;--y:#f0b94d;--yb:#37290a;--g:#4cc58a;--gb:#0f2e20;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1319;--cd:#171e27;--tx:#e6ebf1;--mu:#93a1b1;--bd:#2a3542;--ac:#5b9cff;--r:#ff7a6e;--rb:#3a1c1a;--y:#f0b94d;--yb:#37290a;--g:#4cc58a;--gb:#0f2e20;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--cd);border-bottom:1px solid var(--bd);padding:10px 14px}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+h1{font-size:18px;margin:0}h1 small{color:var(--mu);font-weight:400;font-size:12px;display:block}
+h2{font-size:17px;margin:0 0 8px}h3{font-size:15px;margin:14px 0 6px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:8px}
+nav button{background:none;border:0;padding:7px 11px;border-radius:8px;color:var(--mu);cursor:pointer;white-space:nowrap;font:inherit}
+nav button.on{background:var(--ac);color:#fff}
+main{max-width:1000px;margin:0 auto;padding:14px}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.k{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}.k b{font-size:24px;display:block}.k span{font-size:12px;color:var(--mu)}
+.k.rojo{border-left:5px solid var(--r)}.k.amarillo{border-left:5px solid var(--y)}.k.verde{border-left:5px solid var(--g)}
+.b{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--bd);color:var(--tx)}
+.b.rojo{background:var(--rb);color:var(--r)}.b.amarillo{background:var(--yb);color:var(--y)}.b.verde{background:var(--gb);color:var(--g)}
+.al{padding:8px 11px;border-radius:8px;margin:5px 0;font-size:14px;cursor:pointer}
+.al.rojo{background:var(--rb);color:var(--r);border:1px solid var(--r)}.al.amarillo{background:var(--yb);color:var(--y);border:1px solid var(--y)}
+.ok{background:var(--gb);color:var(--g);padding:8px 11px;border-radius:8px}
+label{display:block;font-size:12px;color:var(--mu);margin:8px 0 2px}
+input,select,textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+input[type=checkbox]{width:auto}
+.btn,button.p{display:inline-block;background:var(--ac);color:#fff;border:0;border-radius:8px;padding:8px 13px;cursor:pointer;text-decoration:none;font:inherit;margin:4px 4px 0 0}
+.btn.s,button.s{background:var(--bd);color:var(--tx)}button.dg{background:var(--r);color:#fff}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}tr.cl{cursor:pointer}tr.cl:hover{background:var(--bg)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+.mu{color:var(--mu);font-size:13px}
+.route{display:flex;gap:6px;flex-wrap:wrap}.route div{flex:1;min-width:120px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px;font-size:13px}
+.route b{display:block;color:var(--ac)}
+details{border-bottom:1px solid var(--bd);padding:7px 0}summary{cursor:pointer;font-weight:600}
+li{margin:3px 0}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#1c2733;color:#fff;padding:10px 14px;border-radius:10px;display:none;z-index:9;max-width:520px;margin:auto}
+#toast.er{background:var(--r)}
+@media print{header nav,.np{display:none}body{background:#fff;color:#000}}
+</style></head><body>
+<header><div class="top"><h1>TRAZA-SALUD<small>Ningún caso se pierde · Centro de Salud “Mi Salud” (I-3) · Servicio de Psicología</small></h1>
+<div class="np"><label style="display:inline;margin-right:6px">Actuando como</label><select id="role" style="width:auto" onchange="S.role=this.value;R()"></select></div></div>
+<nav id="nav"></nav></header>
+<main id="app"></main><div id="toast"></div>
+<script>
+const H=36e5,KEY='trazasalud.v1',$=i=>document.getElementById(i);
+const PN={rojo:'Urgente',amarillo:'Prioritario',verde:'Regular'},PH={rojo:1,amarillo:72,verde:168},ROLES=['Admisión','Coordinador','Profesional','Jefatura'];
+const EST=['Recibido','Asignado','En gestión','Respondido'],CAN=['Papel','Llamada telefónica','Mensajería','Ventanilla','Oficio / derivación'];
+const STAFF=[{id:'co',n:'Ps. Rojas (Coordinación)',e:'coordinacion.psi@misalud.test'},{id:'p1',n:'Ps. Vargas',e:'vargas.psi@misalud.test'},{id:'p2',n:'Ps. Quispe',e:'quispe.psi@misalud.test'},{id:'md',n:'Med. Salas (Medicina general)',e:'salas.med@misalud.test'}];
+const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const fmt=t=>new Date(t).toLocaleString('es-PE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const staff=id=>STAFF.find(s=>s.id==id),pb=p=>`<span class="b ${p}">${PN[p]}</span>`,enc=encodeURIComponent;
+function mk(i,h,canal,sol,mot,prio,resp,estado,hist,x){const a=k=>Date.now()-k*H;return Object.assign({id:'c'+i,code:'PSI-2612-00'+i,ts:a(h),canal,sol,motivo:mot,prio,valid:true,resp,asig:null,gest:null,estado,accion:'Contactar al usuario y coordinar la atención',contacto:{medio:'Teléfono',correo:i%2?'usuario'+i+'@ejemplo.test':'',tel:'9000'+i+'0000',horario:'Mañanas 8-12',ok:true},cita:null,medioRec:'Ambos medios',llamadas:[],correos:[],hist:[{t:a(h),by:'Admisión',a:'Solicitud registrada ('+canal+')'}].concat(hist.map(([k,by,t])=>({t:a(k),by,a:t}))),resultado:null},x||{})}
+function seed(){const a=k=>Date.now()-k*H;return{view:'panel',role:'Coordinador',sel:null,q:'',fp:'',fe:'',audit:{},man:{},cases:[
+mk(1,.5,'Llamada telefónica','Familiar','Familiar reporta una situación de crisis en el hogar','rojo','','Recibido',[]),
+mk(2,60,'Ventanilla','Usuario','Malestar emocional marcado; pide atención','amarillo','p1','Asignado',[[55,'Coordinador','Asignado a Ps. Vargas']],{asig:a(55)}),
+mk(3,30,'Mensajería','Usuario','Solicita orientación psicológica','verde','p2','En gestión',[[28,'Coordinador','Asignado a Ps. Quispe'],[20,'Profesional','Primer contacto: no contestó']],{asig:a(28),gest:a(20)}),
+mk(4,130,'Papel','Usuario','Consulta de orientación psicológica','verde','','Recibido',[]),
+mk(5,200,'Oficio / derivación','Servicio de Triaje','Derivación de persona gestante','amarillo','p1','En gestión',[[190,'Coordinador','Asignado a Ps. Vargas'],[100,'Profesional','Llamada sin respuesta']],{asig:a(190),gest:a(100)}),
+mk(6,80,'Llamada telefónica','Usuario','Solicita cita de seguimiento','verde','p2','Respondido',[[70,'Coordinador','Asignado a Ps. Quispe'],[40,'Profesional','Cita programada']],{asig:a(70),gest:a(40),cita:{f:new Date(Date.now()+2*864e5).toISOString().slice(0,10),h:'10:00',l:'Consultorio de Psicología'}}),
+mk(7,150,'Ventanilla','Usuario','Consulta de orientación','verde','p1','Cerrado',[[140,'Coordinador','Asignado a Ps. Vargas'],[100,'Profesional','Cita realizada'],[90,'Profesional','Caso cerrado']],{asig:a(140),gest:a(100),resultado:{txt:'Atención brindada y usuario orientado',t:a(90),by:'Profesional'}}),
+mk(8,10,'Llamada telefónica','Servicio de Triaje','Derivación por crisis aguda','rojo','md','Respondido',[[9.8,'Coordinador','Asignado a Med. Salas'],[9.7,'Profesional','Contacto inmediato; protocolo activado']],{asig:a(9.8),gest:a(9.7)})]}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.cases)S=seed();let CSV='';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function toast(m,er){const t=$('toast');t.textContent=m;t.className=er?'er':'';t.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>t.style.display='none',3200)}
+const need=(...r)=>r.includes(S.role)||(toast('Acción no permitida para el rol '+S.role+'. Requiere: '+r.join(' o '),1),false);
+const lim=c=>c.ts+PH[c.prio]*H,sinR=c=>['Recibido','Asignado','En gestión'].includes(c.estado),cur=()=>S.cases.find(c=>c.id==S.sel);
+const log=(c,a)=>c.hist.push({t:Date.now(),by:S.role,a});
+function alerts(c){if(c.estado=='Cerrado')return[];const n=Date.now(),age=(n-c.ts)/H,last=(n-c.hist[c.hist.length-1].t)/H,a=[];
+if(c.prio=='rojo'&&['Recibido','Asignado'].includes(c.estado))a.push(['rojo','URGENCIA sin gestión: contacto inmediato (menos de 1 h)'+(age>1?' · plazo vencido':''),'profesional de turno']);
+if(!c.resp&&age>=24)a.push(['amarillo','24 h sin gestor asignado','coordinador']);
+if(c.prio=='amarillo'&&last>=48&&c.estado!='Respondido')a.push(['amarillo','Prioritario: 48 h sin avances','coordinador']);
+if(c.prio=='verde'&&age>=120&&sinR(c))a.push(['amarillo','Regular: 5 días sin respuesta','coordinador']);
+if(age>=168&&sinR(c))a.push(['rojo','7 días sin respuesta','jefatura']);return a}
+function nextCode(){const d=new Date(),p='PSI-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+'-';const m=Math.max(0,...S.cases.map(c=>+c.code.split('-')[2]||0));return p+String(m+1).padStart(3,'0')}
+function go(v,id){S.view=v;if(id)S.sel=id;R();scrollTo(0,0)}
+function pr(c){return{rojo:0,amarillo:1,verde:2}[c.prio]}
+function rows(){const q=S.q.toLowerCase();return S.cases.filter(c=>(!q||c.code.toLowerCase().includes(q))&&(!S.fp||c.prio==S.fp)&&(!S.fe||c.estado==S.fe)).sort((a,b)=>(a.estado=='Cerrado')-(b.estado=='Cerrado')||pr(a)-pr(b)||a.ts-b.ts)}
+function tbody(){const r=rows();return r.map(c=>{const al=alerts(c).length,s=staff(c.resp);return`<tr class="cl" onclick="go('caso','${c.id}')"><td><b>${c.code}</b></td><td>${pb(c.prio)}</td><td>${c.estado}</td><td>${s?esc(s.n):'<i class="mu">Sin asignar</i>'}</td><td>${fmt(c.ts)}</td><td>${c.estado=='Cerrado'?'—':fmt(lim(c))}</td><td>${al?'<span class="b rojo">⚠ '+al+'</span>':''}</td></tr>`}).join('')||'<tr><td colspan="7" class="mu">Sin resultados</td></tr>'}
+function filt(k,v){S[k]=v;$('tb').innerHTML=tbody()}
+function panel(){const C=S.cases,op=C.filter(c=>c.estado!='Cerrado'),all=[];C.forEach(c=>alerts(c).forEach(a=>all.push([c,a])));
+const n=(f)=>C.filter(f).length,K=(t,v,c='')=>`<div class="k ${c}"><b>${v}</b><span>${t}</span></div>`;
+return`<div class="card"><h2>Panel de control</h2><div class="grid">${K('Total solicitudes',C.length)}${K('Urgentes',n(c=>c.prio=='rojo'),'rojo')}${K('Prioritarias',n(c=>c.prio=='amarillo'),'amarillo')}${K('Regulares',n(c=>c.prio=='verde'),'verde')}${K('Pendientes',op.length)}${K('Atrasados',op.filter(c=>alerts(c).length).length,'rojo')}${K('Asignados',n(c=>c.estado=='Asignado'))}${K('Respondidos',n(c=>c.estado=='Respondido'))}${K('Cerrados',n(c=>c.estado=='Cerrado'))}</div></div>
+<div class="card"><h2>Alertas activas</h2>${all.length?all.map(([c,a])=>`<div class="al ${a[0]}" onclick="go('caso','${c.id}')"><b>${c.code}</b> · ${a[1]} → avisar a: <b>${a[2]}</b></div>`).join(''):'<div class="ok">Sin alertas: todos los casos están dentro de plazo.</div>'}</div>
+<div class="card"><h2>Ruta del caso</h2><div class="route"><div><b>1 Recepción</b>Se registra el mismo día</div><div><b>2 Clasificación</b>Semáforo validado, hasta 4 h</div><div><b>3 Asignación</b>Coordinador, hasta 24 h</div><div><b>4 Gestión</b>Profesional contacta y coordina</div><div><b>5 Respuesta / derivación</b>Se informa al usuario</div><div><b>6 Cierre</b>Resultado, fecha y responsable</div></div></div>
+<div class="card"><h2>Solicitudes</h2><div class="row np"><input placeholder="Buscar por código" value="${esc(S.q)}" oninput="filt('q',this.value)"><select onchange="filt('fp',this.value)"><option value="">Toda prioridad</option>${Object.keys(PN).map(p=>`<option value="${p}"${S.fp==p?' selected':''}>${PN[p]}</option>`).join('')}</select><select onchange="filt('fe',this.value)"><option value="">Todo estado</option>${EST.concat('Cerrado').map(e=>`<option${S.fe==e?' selected':''}>${e}</option>`).join('')}</select></div>
+<div class="tw"><table><tr><th>Código</th><th>Prioridad</th><th>Estado</th><th>Responsable</th><th>Recepción</th><th>Plazo 1.ª resp.</th><th>Alertas</th></tr><tbody id="tb">${tbody()}</tbody></table></div>
+<div class="np"><button class="p" onclick="expCSV()">Exportar CSV</button><button class="s" onclick="resetDemo()">Restablecer datos de demostración</button></div>
+${CSV?`<label>CSV generado (copie el texto si la descarga no se inicia en este entorno)</label><textarea rows="6" readonly onclick="this.select()">${esc(CSV)}</textarea>`:''}
+<p class="mu">Para imprimir: use la función de impresión/PDF del navegador; los controles se ocultan. Solo datos ficticios.</p></div>`}
+function resetDemo(){S=seed();CSV='';R();toast('Datos de demostración restablecidos')}
+function expCSV(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',h=['Código','Recepción','Canal','Solicitante','Motivo','Prioridad','Responsable','Estado','Plazo primera respuesta','Medio de contacto autorizado'];
+CSV=[h.map(q).join(',')].concat(S.cases.map(c=>[c.code,fmt(c.ts),c.canal,c.sol,c.motivo,PN[c.prio],(staff(c.resp)||{}).n||'Sin asignar',c.estado,fmt(lim(c)),c.contacto.ok?c.contacto.medio:'Sin autorización'].map(q).join(','))).join('\n');
+try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+CSV],{type:'text/csv'}));a.download='traza-salud-demo.csv';a.click()}catch(e){}R()}
+const CRIT={rojo:'Riesgo para la vida, violencia en curso, crisis aguda o riesgo para otras personas o menores. Contacto inmediato (menos de 1 h). No espere a completar el registro: avise ya al profesional de turno.',amarillo:'Malestar emocional marcado, signos de alarma, gestantes, menores, adultos mayores con deterioro o más de 7 días esperando. Primera respuesta hasta 72 h.',verde:'Sin señales de riesgo ni urgencia; sigue el procedimiento habitual. Respuesta hasta 7 días.'};
+function nuevo(){return`<div class="card"><h2>Nueva solicitud</h2><p class="mu">Código que se asignará: <b>${nextCode()}</b> · Fecha y hora: automáticas. Registre solo datos mínimos: sin diagnósticos ni juicios.</p>
+<div class="row"><div><label>Canal</label><select id="n_can">${CAN.map(x=>`<option>${x}</option>`).join('')}</select></div><div><label>Quién solicita</label><input id="n_sol" placeholder="Usuario, familiar o servicio derivador"></div></div>
+<label>Motivo (resumen breve y objetivo)</label><textarea id="n_mot" rows="2"></textarea>
+<label>Prioridad (semáforo; el coordinador la validará)</label><select id="n_pri" onchange="$('n_help').textContent=CRIT[this.value];$('n_help').className='al '+this.value"><option value="verde">Verde · Regular</option><option value="amarillo">Amarillo · Prioritario</option><option value="rojo">Rojo · Urgente</option></select>
+<div id="n_help" class="al verde">${CRIT.verde}</div><p class="mu">Ante la duda, priorice la seguridad y pida la evaluación de un profesional. El semáforo no diagnostica.</p>
+<h3>Contacto autorizado</h3><div class="row"><div><label>Medio</label><select id="n_med"><option>Teléfono</option><option>Correo electrónico</option><option>Ambos</option></select></div><div><label>Teléfono</label><input id="n_tel" inputmode="tel"></div><div><label>Correo</label><input id="n_cor" type="email"></div><div><label>Horario</label><input id="n_hor" placeholder="Ej. tardes 14-18"></div></div>
+<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="n_ok">El usuario autorizó este medio y horario de contacto (consentimiento)</label>
+<button class="p" onclick="crear()">Registrar solicitud</button></div>`}
+function crear(){if(!need('Admisión','Coordinador'))return;const m=$('n_mot').value.trim(),t=$('n_tel').value.trim(),e=$('n_cor').value.trim();
+if(!m)return toast('Escriba el motivo de la solicitud',1);if((t||e)&&!$('n_ok').checked)return toast('Registre el consentimiento antes de guardar un contacto',1);
+const p=$('n_pri').value,c={id:'c'+Date.now(),code:nextCode(),ts:Date.now(),canal:$('n_can').value,sol:$('n_sol').value.trim()||'Usuario',motivo:m,prio:p,valid:S.role=='Coordinador',resp:'',asig:null,gest:null,estado:'Recibido',accion:'Validar prioridad y asignar profesional',contacto:{medio:$('n_med').value,correo:e,tel:t,horario:$('n_hor').value.trim(),ok:$('n_ok').checked},cita:null,medioRec:'Ambos medios',llamadas:[],correos:[],hist:[],resultado:null};
+log(c,'Solicitud registrada ('+c.canal+') · prioridad '+PN[p]);S.cases.push(c);S.sel=c.id;go('caso');toast(p=='rojo'?'URGENCIA registrada: avise ya al profesional de turno':'Solicitud '+c.code+' registrada')}
+function ed(f){const c=cur();if(!c)return;f(c);R()}
+function setPrio(v){if(!need('Admisión','Coordinador'))return R();ed(c=>{c.prio=v;c.valid=S.role=='Coordinador';log(c,'Prioridad cambiada a '+PN[v]+(c.valid?' (validada)':' (pendiente de validación)'))})}
+function validar(){if(!need('Coordinador'))return;ed(c=>{c.valid=true;log(c,'Prioridad validada: '+PN[c.prio]);toast('Prioridad validada')})}
+function asignar(v){if(!need('Coordinador'))return R();ed(c=>{c.resp=v;if(v){c.asig=c.asig||Date.now();if(c.estado=='Recibido')c.estado='Asignado';log(c,'Asignado a '+staff(v).n)}else log(c,'Responsable retirado')})}
+function setEst(v){if(!need('Profesional','Coordinador'))return R();ed(c=>{if(['Asignado','En gestión','Respondido'].includes(v)&&!c.resp){toast('Asigne un responsable primero',1);return}if(v!='Recibido'&&v!='Asignado')c.gest=c.gest||Date.now();c.estado=v;log(c,'Estado cambiado a '+v)})}
+function setAcc(){if(!need('Profesional','Coordinador'))return;ed(c=>{c.accion=$('d_acc').value.trim()||c.accion;log(c,'Próxima acción: '+c.accion);toast('Guardado')})}
+function setCon(){if(!need('Admisión','Profesional','Coordinador'))return;ed(c=>{c.contacto={medio:$('d_med').value,correo:$('d_cor').value.trim(),tel:$('d_tel').value.trim(),horario:$('d_hor').value.trim(),ok:$('d_ok').checked};log(c,'Contacto autorizado actualizado'+(c.contacto.ok?'':' (sin consentimiento)'));toast('Contacto guardado')})}
+function setCita(){if(!need('Profesional','Coordinador'))return;const f=$('d_cf').value,h=$('d_ch').value;if(!f||!h)return toast('Indique fecha y hora',1);ed(c=>{c.cita={f,h,l:$('d_cl').value.trim()||'Consultorio de Psicología'};log(c,'Cita programada: '+f+' '+h)})}
+function setRem(v){if(!need('Profesional','Coordinador'))return R();ed(c=>{c.medioRec=v;log(c,'Medio de recordatorio: '+v)})}
+function lk(id,t){const c=S.cases.find(x=>x.id==id),ok=t=='prof'?need('Coordinador'):need('Profesional','Coordinador');if(!ok)return false;
+const m={prof:'Borrador de correo preparado para el profesional (no enviado automáticamente)',rem:'Borrador de recordatorio preparado para el usuario (no enviado automáticamente)',tel:'Llamada iniciada desde el dispositivo (registre el resultado)'}[t];
+if(t!='tel')c.correos.push({t:Date.now(),by:S.role,tipo:t=='prof'?'Profesional':'Usuario'});log(c,m);save();setTimeout(R,80);return true}
+function regLlamada(){if(!need('Profesional','Coordinador'))return;ed(c=>{if(!c.contacto.ok){toast('Sin consentimiento de contacto: no registre llamadas',1);return}const r=$('d_res').value,p=$('d_prox').value;if(r!='Contestó'&&!p){toast('Indique la próxima fecha de contacto',1);return}
+c.llamadas.push({t:Date.now(),by:S.role,res:r,prox:p,nota:$('d_not').value.trim()});log(c,'Llamada: '+r+(p?' · próximo contacto '+p:''));toast('Intento registrado')})}
+function cerrar(){if(!need('Profesional','Coordinador'))return;const t=$('d_cie').value.trim();if(!t)return toast('Registre el resultado antes de cerrar',1);ed(c=>{c.gest=c.gest||Date.now();c.estado='Cerrado';c.resultado={txt:t,t:Date.now(),by:S.role};log(c,'Caso cerrado. Resultado: '+t)})}
+function caso(){const c=cur();if(!c)return'<div class="card">Caso no encontrado.</div>';const al=alerts(c),ct=c.contacto,cl=c.estado=='Cerrado',s=staff(c.resp);
+const O=(a,v)=>a.map(x=>`<option${x==v?' selected':''}>${x}</option>`).join('');
+const mP=s?'mailto:'+s.e+'?subject='+enc('['+c.code+'] Caso asignado · prioridad '+PN[c.prio])+'&body='+enc(`Estimado/a ${s.n}:\n\nSe le asignó el caso ${c.code}.\nPrioridad: ${PN[c.prio]}\nFecha de recepción: ${fmt(c.ts)}\nPlazo de primera respuesta: ${fmt(lim(c))}\nAcción a realizar: ${c.accion}\n\nIngrese a TRAZA-SALUD para revisar el caso. Este mensaje no contiene información clínica.\n\nCoordinación de Psicología · Centro de Salud Mi Salud`):'';
+const mU=c.cita&&ct.correo?'mailto:'+ct.correo+'?subject='+enc('Recordatorio de cita · Centro de Salud Mi Salud')+'&body='+enc(`Centro de Salud Mi Salud\n\nLe recordamos su cita:\nFecha: ${c.cita.f}\nHora: ${c.cita.h}\nLugar: ${c.cita.l}\n\nLe recomendamos acudir puntualmente.\nConsultas: Servicio de Psicología, tel. 043-000000 (ficticio) · psicologia@misalud.test`):'';
+let rem;if(!c.cita)rem='Programe una cita para preparar el recordatorio.';else if(!ct.ok)rem='Falta consentimiento de contacto: no se puede recordar.';else{const m=c.medioRec;rem=(m!='Llamada telefónica'?(mU?`<a class="btn" href="${mU}" onclick="return lk('${c.id}','rem')">✉ Recordatorio por correo</a>`:'<span class="mu">Sin correo registrado: use llamada o contacto presencial. </span>'):'')+(m!='Correo electrónico'?(ct.tel?`<a class="btn" href="tel:${esc(ct.tel)}" onclick="return lk('${c.id}','tel')">📞 Llamar para recordar</a>`:'<span class="mu">Sin teléfono registrado.</span>'):'')}
+return`<button class="s np" onclick="go('panel')">← Volver al panel</button>
+<div class="card"><h2>${c.code} ${pb(c.prio)} <span class="b">${c.estado}</span> ${c.valid?'':'<span class="b amarillo">Prioridad sin validar</span>'}</h2>
+${al.map(a=>`<div class="al ${a[0]}">⚠ ${a[1]} → avisar a: <b>${a[2]}</b></div>`).join('')}
+<div class="row"><div><label>Recepción</label>${fmt(c.ts)} · ${esc(c.canal)}</div><div><label>Solicita</label>${esc(c.sol)}</div><div><label>Plazo de primera respuesta</label>${cl?'—':fmt(lim(c))}</div></div>
+<label>Motivo</label>${esc(c.motivo)}
+<div class="row np"><div><label>Prioridad</label><select onchange="setPrio(this.value)" ${cl?'disabled':''}>${Object.keys(PN).map(p=>`<option value="${p}"${p==c.prio?' selected':''}>${PN[p]}</option>`).join('')}</select>${c.valid?'':'<button class="p" onclick="validar()">Validar prioridad</button>'}</div>
+<div><label>Responsable actual</label><select onchange="asignar(this.value)" ${cl?'disabled':''}><option value="">— sin asignar —</option>${STAFF.map(x=>`<option value="${x.id}"${x.id==c.resp?' selected':''}>${x.n}</option>`).join('')}</select></div>
+<div><label>Estado</label><select onchange="setEst(this.value)" ${cl?'disabled':''}>${O(cl?['Cerrado']:EST,c.estado)}</select></div></div>
+<label>Próxima acción</label><div class="row np"><input id="d_acc" value="${esc(c.accion)}" ${cl?'disabled':''}><button class="p" style="flex:0" onclick="setAcc()">Guardar</button></div></div>
+${cl?`<div class="card"><h2>Cierre</h2>Resultado: ${esc(c.resultado.txt)}<br><span class="mu">${fmt(c.resultado.t)} · cerrado por ${c.resultado.by}</span></div>`:''}
+<div class="card np"><h2>Contacto autorizado</h2><div class="row"><div><label>Medio</label><select id="d_med">${O(['Teléfono','Correo electrónico','Ambos'],ct.medio)}</select></div><div><label>Teléfono</label><input id="d_tel" value="${esc(ct.tel)}"></div><div><label>Correo</label><input id="d_cor" value="${esc(ct.correo)}"></div><div><label>Horario</label><input id="d_hor" value="${esc(ct.horario)}"></div></div>
+<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="d_ok" ${ct.ok?'checked':''}>Consentimiento registrado</label><button class="p" onclick="setCon()">Guardar contacto</button></div>
+<div class="card np"><h2>Cita y comunicaciones</h2>
+<h3>Aviso al profesional</h3>${s?`<a class="btn" href="${mP}" onclick="return lk('${c.id}','prof')">✉ Preparar correo al profesional</a><span class="mu"> Sin datos clínicos. Se abre su programa de correo.</span>`:'<span class="mu">Asigne un profesional primero.</span>'}
+<h3>Cita</h3><div class="row"><input id="d_cf" type="date" value="${c.cita?c.cita.f:''}"><input id="d_ch" type="time" value="${c.cita?c.cita.h:''}"><input id="d_cl" placeholder="Lugar" value="${c.cita?esc(c.cita.l):''}"></div><button class="p" onclick="setCita()">Programar cita</button>
+<h3>Recordatorio al usuario</h3><select onchange="setRem(this.value)">${O(['Correo electrónico','Llamada telefónica','Ambos medios'],c.medioRec)}</select><p>${rem}</p>
+<h3>Llamada y resultado</h3>${ct.ok&&ct.tel?`<a class="btn" href="tel:${esc(ct.tel)}" onclick="return lk('${c.id}','tel')">📞 Llamar ${esc(ct.tel)}</a><span class="mu"> Horario autorizado: ${esc(ct.horario||'no indicado')}</span>`:'<span class="mu">Requiere teléfono y consentimiento registrados.</span>'}
+<div class="row"><div><label>Resultado del intento</label><select id="d_res">${O(['Contestó','No contestó','Volver a llamar'],'')}</select></div><div><label>Próximo contacto</label><input id="d_prox" type="date"></div><div><label>Nota (sin datos clínicos)</label><input id="d_not"></div></div><button class="p" onclick="regLlamada()">Registrar intento</button></div>
+${cl?'':`<div class="card np"><h2>Cerrar caso</h2><label>Resultado de la gestión (obligatorio)</label><textarea id="d_cie" rows="2"></textarea><button class="p" onclick="cerrar()">Cerrar caso</button><p class="mu">Se registrará fecha y quién realizó el cierre.</p></div>`}
+<div class="card"><h2>Seguimiento</h2><p class="mu">Citas: ${c.cita?c.cita.f+' '+c.cita.h+' · '+esc(c.cita.l):'ninguna'} · Llamadas: ${c.llamadas.length} · Correos preparados: ${c.correos.length}</p>
+<h3>Historial (qué, quién, cuándo)</h3><ul>${c.hist.slice().reverse().map(h=>`<li><b>${fmt(h.t)}</b> · ${h.by}: ${esc(h.a)}</li>`).join('')}</ul></div>`}
+function semaforo(){return`<div class="card"><h2>Semáforo de prioridad</h2><p class="mu">Guía de apoyo: no diagnostica. La clasificación la valida siempre el personal profesional. Ante la duda, priorice la seguridad.</p>
+<div class="al rojo" style="cursor:auto"><b>ROJO · Urgente</b><br>${CRIT.rojo}<ol><li>No espere a completar el registro.</li><li>Avise al profesional de Psicología o Medicina de turno.</li><li>Mantenga el acompañamiento y active el protocolo institucional.</li><li>Si el establecimiento no puede atender, coordine derivación o traslado a emergencia.</li><li>Registre después acciones y horarios.</li><li>Mantenga el caso como urgente hasta que el profesional indique otra clasificación.</li></ol>Alerta: inmediata.</div>
+<div class="al amarillo" style="cursor:auto"><b>AMARILLO · Prioritario</b><br>${CRIT.amarillo}<br>Alerta al coordinador a las 48 h sin avances.</div>
+<div class="al" style="cursor:auto;background:var(--gb);color:var(--g);border:1px solid var(--g)"><b>VERDE · Regular</b><br>${CRIT.verde}<br>Alerta al coordinador a los 5 días sin respuesta.</div>
+<p class="mu">Alertas adicionales: 24 h sin gestor → coordinador · 7 días sin respuesta (cualquier prioridad) → jefatura.</p></div>`}
+const GUIA=[['¿Quién recibe y registra la solicitud?','Admisión, el mismo día y por cualquier canal. Registra solo datos mínimos.'],['¿Quién asigna el código?','El sistema lo genera al registrar (ej. PSI-2612-014).'],['¿Quién determina y valida la prioridad?','Admisión propone con el semáforo; el coordinador (profesional) la valida en 4 h. Admisión no diagnostica.'],['¿Quién asigna al profesional?','El coordinador, en 24 h. Después puede preparar el correo de aviso.'],['¿Quién llama al usuario y envía recordatorios?','El profesional responsable, solo por el medio y horario autorizados. Ejemplo: cita el jueves 10:00 → recordatorio por correo o llamada.'],['¿Quién actualiza el estado?','El profesional responsable (Recibido → Asignado → En gestión → Respondido → Cerrado). Cada cambio queda en el historial.'],['¿Quién revisa las alertas?','El coordinador a diario; la jefatura recibe las de 7 días sin respuesta.'],['¿Cuándo se cierra un caso?','Cuando la gestión concluyó y se registró resultado, fecha y responsable del cierre.'],['¿Qué hago si aparece una urgencia?','Avise de inmediato al profesional de turno, sin esperar el registro completo. Registre después horarios y acciones.'],['¿Y si el usuario no contesta?','Registre el intento como “No contestó” con próxima fecha de contacto; pruebe otro medio autorizado o contacto presencial.'],['¿Y si el profesional no hace seguimiento?','La alerta llega al coordinador, que puede reasignar el caso; a los 7 días se avisa a jefatura.']];
+function guia(){return`<div class="card"><h2>Guía práctica para el personal</h2>${GUIA.map(g=>`<details><summary>${g[0]}</summary><p>${g[1]}</p></details>`).join('')}</div>`}
+function admin(){return`<div class="card"><h2>Responsabilidades</h2><div class="grid">${[['Admisión','Recibe, registra el mismo día, genera código, detecta señales de alerta, avisa al profesional y deriva al coordinador. No diagnostica.'],['Coordinador de Psicología','Valida prioridad, asigna en 24 h, revisa alertas, reasigna y supervisa plazos.'],['Profesional responsable','Contacta al usuario, coordina cita, registra llamadas, actualiza estado y cierra.'],['Jefatura','Revisa indicadores y alertas de atraso, verifica protocolos y datos, autoriza recursos.']].map(r=>`<div class="k" style="text-align:left"><b style="font-size:15px">${r[0]}</b><span>${r[1]}</span></div>`).join('')}</div>
+<p class="mu">Piloto de 8 semanas (S1-2 preparación, S3 piloto de ~20 casos, S4-5 implementación, S6-8 evaluación). Recursos existentes; presupuesto estimado S/ 200 (fólderes, cuaderno foliado, sello, impresiones, pizarra de alertas). La jefatura autoriza el piloto y designa al coordinador como responsable de la ruta.</p></div>
+<div class="card"><h2>Protección de datos</h2><ul><li>Seguimiento solo con códigos; el tablero no muestra datos clínicos.</li><li>Los datos clínicos permanecen en la historia clínica.</li><li>Acceso solo del personal autorizado, con permisos por rol.</li><li>Contactos registrados con consentimiento; no usar correos personales.</li><li>Nunca enviar diagnósticos por correo ni mensajería.</li><li>Documentos físicos bajo llave.</li><li>Demostraciones solo con datos ficticios.</li></ul></div>
+<div class="card"><h2>Qué es real y qué es simulación</h2><div class="tw"><table><tr><th>Función</th><th>En este prototipo</th></tr>
+<tr><td>Registro, códigos, semáforo, estados, historial, alertas, filtros</td><td>Real (se guarda en este navegador)</td></tr>
+<tr><td>Correos</td><td>Solo prepara un borrador (mailto:); no se envía solo</td></tr>
+<tr><td>Llamadas</td><td>Abre el marcador (tel:); no llama sola. El resultado se registra a mano</td></tr>
+<tr><td>Roles y permisos</td><td>Simulados con el selector “Actuando como”; no hay contraseñas</td></tr>
+<tr><td>Alertas</td><td>Se calculan al abrir la página; no hay avisos automáticos externos</td></tr>
+<tr><td>Envíos automáticos y recordatorios programados</td><td>Requieren servidor y cuentas institucionales (no incluido)</td></tr></table></div></div>`}
+const AUD=['Códigos de caso en el seguimiento','Sin datos clínicos en el tablero','Datos clínicos solo en historia clínica','Acceso limitado al personal autorizado','Contraseñas y permisos por rol','Contactos con consentimiento','Sin correos personales para uso institucional','Sin diagnósticos por correo o mensajería','Documentos físicos bajo llave','Datos ficticios en demostraciones'];
+function pct(a,b){return b?Math.round(a/b*100):null}
+function man(k,v){S.man[k]=v;R()}
+function result(){const C=S.cases,n=Date.now(),eligible=C.filter(c=>c.resp||(n-c.ts)/H>=24),r24=pct(eligible.filter(c=>c.resp&&c.asig&&(c.asig-c.ts)/H<=24).length,eligible.length);
+const red=C.filter(c=>c.prio=='rojo'&&(c.gest||(n-c.ts)/H>1)),ur=pct(red.filter(c=>c.gest&&(c.gest-c.ts)/H<=1).length,red.length),s7=pct(C.filter(c=>sinR(c)&&(n-c.ts)/H>=168).length,C.length);
+const a=Object.values(S.audit).filter(Boolean).length,M=S.man,cov=pct(+M.reg,+M.rec),rep=pct(+M.nor,+M.con);
+const row=(t,m,v,ok,f)=>`<tr><td>${t}</td><td>${m}</td><td><b>${v==null?'Sin datos':v+'%'}</b></td><td>${v==null?'':(f(v)?'<span class="b verde">Cumple</span>':'<span class="b rojo">No cumple</span>')}</td></tr>`;
+const inp=(k,l)=>`<div><label>${l}</label><input type="number" min="0" value="${M[k]??''}" onchange="man('${k}',this.value)"></div>`;
+return`<div class="card"><h2>Indicadores de resultados</h2><p class="mu">Línea base: 25 % sin respuesta a 7 días · 9 días de demora · historia repetida ~3 veces.</p><div class="tw"><table><tr><th>Indicador</th><th>Meta</th><th>Valor actual</th><th>Estado</th></tr>
+${row('Solicitudes sin respuesta a 7 días','< 5 %',s7,0,v=>v<5)}${row('Casos con responsable en menos de 24 h','100 %',r24,0,v=>v==100)}${row('Urgencias atendidas en menos de 1 h','100 %',ur,0,v=>v==100)}${row('Cobertura del registro único','≥ 95 %',cov,0,v=>v>=95)}${row('Usuarios que no repiten su historia','≥ 90 %',rep,0,v=>v>=90)}${row('Auditoría de protección de datos','100 %',pct(a,AUD.length),0,v=>v==100)}</table></div>
+<h3>Datos a ingresar en el piloto</h3><div class="row">${inp('rec','Solicitudes recibidas (todos los canales)')}${inp('reg','De ellas, registradas')}${inp('con','Usuarios consultados')}${inp('nor','Sin repetir su historia')}</div></div>
+<div class="card"><h2>Lista de auditoría de datos</h2>${AUD.map((t,i)=>`<label style="display:flex;gap:7px;align-items:center;font-size:14px;color:var(--tx)"><input type="checkbox" ${S.audit[i]?'checked':''} onchange="S.audit[${i}]=this.checked;R()">${t}</label>`).join('')}</div>`}
+const V={panel,nuevo,caso,semaforo,guia,admin,result},NV=[['panel','Panel'],['nuevo','Nueva solicitud'],['semaforo','Semáforo'],['guia','Guía'],['admin','Administración'],['result','Resultados']];
+function R(){$('nav').innerHTML=NV.map(n=>`<button class="${S.view==n[0]||(S.view=='caso'&&n[0]=='panel')?'on':''}" onclick="go('${n[0]}')">${n[1]}</button>`).join('');
+$('role').innerHTML=ROLES.map(r=>`<option${r==S.role?' selected':''}>${r}</option>`).join('');$('app').innerHTML=(V[S.view]||panel)();save()}
+R();
+</script></body></html>
